@@ -1,6 +1,6 @@
 # Sai Bhuvanesh Nandipati: CFD portfolio
 
-Source code for a static, deployable portfolio website. It covers three CFD case studies, an M.S. thesis and four coauthored papers, plus an interactive flow field.
+Source code for a static, deployable portfolio website. It covers four CFD case studies, an M.S. thesis and four coauthored papers, plus an interactive flow field.
 
 - **Framework:** [Astro 7](https://astro.build) (static output, one HTML file per route)
 - **Interactivity:** framework-free TypeScript custom elements, plus [Three.js](https://threejs.org) for the hero
@@ -27,6 +27,7 @@ npm run check      # TypeScript and Astro diagnostics
 | `/work/branching-cold-plate/explorer/` | Interactive explainer: animated coolant and the live 1-D screening model (ported from the owner's claude.ai artifact) |
 | `/work/f1-tyre-road/` | Case study 02: near-wall mesh, contact patch, rotating wheels, grid convergence |
 | `/work/orion-capsule/` | Case study 03: Mach 2 / Mach 6 capsule, shock position, stagnation-pressure check |
+| `/work/battery-4680-runaway/` | Case study 04: one 4680-size cell in thermal runaway, heat spread to six neighbours, four layouts |
 | `/research/` | Thesis, interactive caster map, publication list with author lists |
 | `/404` | Not-found page |
 | `/robots.txt`, `/sitemap-index.xml` | Generated at build time |
@@ -41,6 +42,7 @@ src/
     coldplate.ts   Cold-plate geometry, solver, 8 gates, results, claims, limits
     f1.ts          F1 setups, configurations, forces, speed sweep, grid study, checks
     orion.ts       Orion freestream, mesh, shock positions, Cp table
+    battery.ts     4680 runaway study: neighbour peaks per layout, mesh check
     orion-fields.json  Window/scale/colour metadata written by scripts/orion-recolor.py
     coldplate-geom.ts  Exact channel geometry from the generator (drives drawings, glyph and explorer)
     research.ts    Thesis record and papers (titles, venues, dates, authors, DOIs)

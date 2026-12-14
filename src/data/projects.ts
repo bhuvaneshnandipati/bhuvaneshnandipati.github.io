@@ -77,6 +77,26 @@ export const projects: Project[] = [
     description:
       'ANSYS Fluent study of supersonic (Mach 2) and hypersonic (Mach 6) flow over an axisymmetric Orion-like re-entry capsule: bow-shock position, surface pressure coefficient and the shock layer, with a 2026 OpenFOAM Mach 6 baseline whose stagnation pressure is within 0.2% of theory on three grids.',
   },
+  {
+    slug: 'battery-4680-runaway',
+    index: '04',
+    title: 'Battery cell thermal runaway',
+    discipline: 'Battery safety · Conjugate heat transfer',
+    context: 'Independent project · 4680-size cells, public data',
+    year: '2026',
+    tools: ['OpenFOAM v2512', 'chtMultiRegionFoam (patched build)', 'snappyHexMesh'],
+    standfirst:
+      'One cell in a group of seven fails. How hot do its neighbours get, and which change helps most: a wider gap, an aerogel layer or a stronger cold plate?',
+    headline: { value: '169 → 77', unit: '°C', label: 'hottest point on a neighbour cell, foam vs. aerogel in the same 2 mm gap' },
+    status: 'All 13 runs finished and checked · vent gas not modelled',
+    evidence: {
+      label: 'Energy balance',
+      value: '< 1%',
+      note: 'Heat put in matched heat stored plus heat lost in all 13 runs. The neighbour peak moved about 1% from the medium to the fine mesh.',
+    },
+    description:
+      'Conjugate heat-transfer CFD in OpenFOAM of one 4680-size cell going into thermal runaway inside a group of seven: how hot the neighbours get with potting foam, a wider gap, aerogel or a stronger cold plate. Heat input from published calorimetry; vent gas not modelled.',
+  },
 ];
 
 export const projectBySlug = (slug: string) => {

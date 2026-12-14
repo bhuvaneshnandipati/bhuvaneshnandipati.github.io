@@ -1,0 +1,19 @@
+---
+/**
+ * Seven 4680-size cells seen from above (46 mm cells, 2 mm gap, drawn to scale). The centre
+ * cell is the one that fails; the halo is schematic.
+ */
+interface Props { size?: number }
+const { size = 240 } = Astro.props;
+const s = 1.6, c = 120, r = 23 * s, pitch = 48 * s;
+const ring = Array.from({ length: 6 }, (_, i) => {
+  const a = (Math.PI / 3) * i + Math.PI / 6;
+  return [c + pitch * Math.cos(a), c + pitch * Math.sin(a)];
+});
+---
+
+<svg class="glyph cells" viewBox="0 0 240 240" width={size} height={size} role="img" aria-label="Seven battery cells seen from above; the centre cell fails and heats its six neighbours">
+  <circle cx={c} cy={c} r={r + 9} fill="var(--cobalt)" fill-opacity="0.12" />
+  {ring.map(([x, y]) => <circle cx={x} cy={y} r={r} fill="none" stroke="currentColor" stroke-width="1.6" />)}
+  <circle cx={c} cy={c} r={r} fill="var(--cobalt)" />
+</svg>

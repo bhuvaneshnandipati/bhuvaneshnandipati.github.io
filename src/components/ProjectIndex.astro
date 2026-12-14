@@ -3,10 +3,11 @@ import { projects } from '../data/projects';
 import TreeGlyph from './glyphs/TreeGlyph.astro';
 import TyreGlyph from './glyphs/TyreGlyph.astro';
 import ShockGlyph from './glyphs/ShockGlyph.astro';
+import CellGlyph from './glyphs/CellGlyph.astro';
 interface Props { headingLevel?: 'h2' | 'h3' }
 const { headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
-const glyphs: Record<string, any> = { 'branching-cold-plate': TreeGlyph, 'f1-tyre-road': TyreGlyph, 'orion-capsule': ShockGlyph };
+const glyphs: Record<string, any> = { 'branching-cold-plate': TreeGlyph, 'f1-tyre-road': TyreGlyph, 'orion-capsule': ShockGlyph, 'battery-4680-runaway': CellGlyph };
 ---
 
 <ol class="pindex">

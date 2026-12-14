@@ -8,7 +8,7 @@ export const site = {
   descriptor: 'Mechanical engineer · CFD',
   tagline: 'Modeling flow. Solving thermal problems.',
   description:
-    'CFD and thermal-fluid engineering portfolio of Sai Bhuvanesh Nandipati: OpenFOAM and ANSYS Fluent studies in race-car aerodynamics, data-center cold plates, re-entry capsule flow and continuous casting of steel.',
+    'CFD and thermal-fluid engineering portfolio of Sai Bhuvanesh Nandipati: OpenFOAM and ANSYS Fluent studies in race-car aerodynamics, data-center cold plates, battery thermal runaway, re-entry capsule flow and continuous casting of steel.',
   email: 'nandipatibhuvan@gmail.com',
   linkedin: 'https://www.linkedin.com/in/nandipati-sai-bhuvanesh/',
   linkedinLabel: 'linkedin.com/in/nandipati-sai-bhuvanesh',

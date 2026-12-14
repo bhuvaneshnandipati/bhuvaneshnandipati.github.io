@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseHeader from '../../components/CaseHeader.astro';
+import ChapterRail from '../../components/ChapterRail.astro';
+import Chapter from '../../components/Chapter.astro';
+import SpecSheet from '../../components/SpecSheet.astro';
+import BarRows from '../../components/charts/BarRows.astro';
+import Figure from '../../components/Figure.astro';
+import CaseFooter from '../../components/CaseFooter.astro';
+import { projectBySlug } from '../../data/projects';
+import { layouts, gridCheck } from '../../data/battery';
+import strip from '../../assets/img/battery-strip.png';
+
+const p = projectBySlug('battery-4680-runaway');
+const limits = [
+  'Vent gas and the material a failing cell throws out are not modelled. In real tests of this cell most of the energy leaves that way. Here heat only soaks through the cell walls, the gap and the plate.',
+  'The foam, aerogel and cold-plate properties are assumptions. The aerogel properties are at room temperature, and the aerogel next to the failing cell runs past its rated temperature, so its real number is likely higher.',
+  'The peaks are a short hot spot on one side of a neighbour, not the whole cell. The hottest neighbour’s average temperature stayed far lower.',
+  'The temperature at which a neighbour would itself fail is not confirmed for this chemistry, so the page reports peak temperatures, not times to failure.',
+  'Not yet compared with a published multi-cell propagation test. The checks show the runs are consistent, not that they match a real pack.',
+  'Generic cells built from public data. This is not anyone’s real pack design.',
+];
+const ld = [{
+  '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.title, description: p.description,
+  author: [{ '@type': 'Person', name: 'Sai Bhuvanesh Nandipati' }],
+  keywords: 'thermal runaway, propagation, 4680 cell, battery safety, conjugate heat transfer, OpenFOAM, chtMultiRegionFoam, aerogel',
+}];
+---
+
+<Base title={p.title} description={p.description} sheet={{ n: 5, label: p.title }} ogType="article" jsonLd={ld}>
+  <CaseHeader project={p} reports={[{ href: '/reports/battery4680-summary.pdf', label: 'Slide summary (PDF)' }]} />
+  <ChapterRail />
+
+  <Chapter id="problem" n={1} title="One cell fails. <em>What do its neighbours feel?</em>" intro="When one cell in a pack goes into thermal runaway, the question is whether the cells around it follow. This study looks at the heat that soaks sideways into six neighbours, and at four ways to slow it down.">
+    <div class="split">
+      <div class="prose">
+        <p>Seven 4680-size cells sit in a hexagon on a cooled plate. The middle one fails. Everything else is held the same while one thing changes at a time.</p>
+        <p>The four layouts are 2 mm of potting foam between the cells (the baseline), a 4 mm gap, 2 mm of aerogel instead of foam, and a stronger cold plate underneath with better contact.</p>
+      </div>
+      <div class="cases">
+        {layouts.map((l, i) => (
+          <div class="case-card">
+            <p class="label mute">Layout {i + 1}</p>
+            <p class="case-card__t">{l.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Chapter>
+
+  <Chapter id="method" n={2} tone="band" title="Measured heat in, <em>assumed materials around it.</em>" intro="The total heat a failing cell releases comes from published calorimetry on this cell size. Only the share that stays inside the cell body is modelled.">
+    <div class="split split--even">
+      <SpecSheet title="Cells and heat" rows={[
+        { k: 'Cells', v: '7 cells, 46 × 80 mm, layered conductivity: low across the jelly roll, high along it' },
+        { k: 'Heat release', v: 'Total from Schöberl et al. (2026), six calorimetry tests on this cell size' },
+        { k: 'Kept in the cell', v: 'Two cases: 30% (from published calorimetry on smaller cells) and 60% (pessimistic). The rest leaves with the vent gas' },
+        { k: 'Timing', v: 'Released over 20 s, then 10 minutes of spreading' },
+        { k: 'Not modelled', v: 'Vent gas, flame, ejected material' },
+      ]} />
+      <SpecSheet title="OpenFOAM setup" rows={[
+        { k: 'Solver', v: 'chtMultiRegionFoam, OpenFOAM v2512, conjugate heat transfer between every cell, the filler and the plate' },
+        { k: 'Patch', v: 'Solid correction loop put back into the solver, so the layered cells stay stable' },
+        { k: 'Mesh', v: 'snappyHexMesh to the seven cylinders, split into one region per cell plus the filler' },
+        { k: 'Cooling', v: 'Bottom only, through a contact layer and an aluminium plate; top and sides insulated' },
+        { k: 'Watchdog', v: 'A script stops any run whose temperatures go non-physical, and logs why' },
+      ]} />
+    </div>
+  </Chapter>
+
+  <Chapter id="simulation" n={3} title="Thirteen runs <em>on a laptop.</em>" intro="Four layouts at two heat levels, plus the checks: a single-cell run against a hand calculation, and the baseline on three meshes and with half the time step.">
+    <div class="meshnums" data-reveal>
+      <div><p class="mn__v num">13</p><p class="mn__l">runs, all finished</p></div>
+      <div><p class="mn__v num">2.5<span> M</span></p><p class="mn__l">cells on the medium mesh</p></div>
+      <div><p class="mn__v num">600<span> s</span></p><p class="mn__l">simulated after the failure</p></div>
+      <div><p class="mn__v num">&lt; 1<span> %</span></p><p class="mn__l">energy balance error, every run</p></div>
+    </div>
+    <div class="prose sim-note">
+      <p><strong>A dip below the start temperature, and where it came from.</strong> Early runs showed the cold side of some cells cooling a few degrees below where they started, which no real cell does. The watchdog caught it. On the coarse, medium and fine meshes the dip shrank from 6.5 to 5.2 to 3.8 K, so it is a mesh error, not physics.</p>
+    </div>
+  </Chapter>
+
+  <Chapter id="results" n={4} tone="band" title="A 2 mm blanket <em>beat the bigger fix.</em>" intro="The same failing cell, foam on the left, aerogel on the right. Every pixel in the maps is a solver value.">
+    <div class="split split--even">
+      <figure class="vid">
+        <video controls muted playsinline preload="none" poster="/media/battery4680-foam-vs-aerogel-poster.webp" width="1080" height="1350" aria-describedby="vid-cap">
+          <source src="/media/battery4680-foam-vs-aerogel.mp4" type="video/mp4" />
+        </video>
+        <figcaption id="vid-cap" class="vid__cap">Top view at mid-height, 60% heat case, 10 minutes in 19 seconds. The colour scale is capped at 250 °C. The curve below the maps is the hottest point on any neighbour.</figcaption>
+      </figure>
+      <div class="stack">
+        <BarRows
+          title="Hottest point on a neighbour cell"
+          rows={layouts.map((l) => ({ label: l.short, values: [l.q30, l.q60] }))}
+          series={[{ label: '30% heat kept', color: '#8a9096' }, { label: '60% heat kept', color: '#2340c4' }]}
+          min={0} max={200} step={50} unit="°C"
+          axisLabel="peak temperature on any of the six neighbours (°C)"
+          caption="Aerogel cut the neighbour peak the most, then the wider gap. The stronger cold plate barely moved it."
+        />
+        <div class="prose">
+          <p><strong>The cold plate lost on the peak.</strong> The heat reaches the neighbour sideways within a minute or two, before the plate underneath can do much. Where the plate does win is afterwards: it cools the whole group far faster.</p>
+          <p><strong>No neighbour reached 180 °C</strong> in any run. The foam and cold-plate layouts did pass 130 °C at the 60% heat level; the gap and aerogel layouts did not.</p>
+        </div>
+      </div>
+    </div>
+  </Chapter>
+
+  <Chapter id="insight" n={5} title="The colours <em>tell the wrong story.</em>" intro="Watch only the colours and the aerogel side looks worse: its failing cell stays bright to the end, while the foam side fades. The numbers under the maps say the opposite.">
+    <Figure src={strip} alt="Four moments of the foam versus aerogel comparison at 12, 80, 280 and 480 seconds, each with top-view temperature maps and the neighbour peak curve" caption="At 12, 80, 280 and 480 s. The foam side cools faster partly because it hands its heat to the cells next to it. The aerogel keeps the heat in the cell that has already failed." frame="dark" />
+    <div class="split followup">
+      <div class="xtable-wrap" tabindex="0" role="region" aria-label="Mesh and time-step check table">
+        <table class="xtable">
+          <caption class="label mute">Baseline, 60% heat: does the answer move with the mesh?</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">Neighbour peak</th><th scope="col">Cold-side dip</th></tr></thead>
+          <tbody>
+            {gridCheck.map((g) => <tr><th scope="row">{g.run}</th><td class="mono">{g.peak} °C</td><td class="mono">{g.dip === null ? '—' : `${g.dip} K`}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p><strong>The peak holds.</strong> It moves about 1% from the medium to the fine mesh, and barely at all with half the time step. The single-cell run landed within a few percent of a hand calculation.</p>
+        <p><strong>What it means.</strong> In this setup, what sits in the gap between cells matters more for the first minutes than the cooling underneath. That is a trend from a conduction-only model, not a design rule for a real pack.</p>
+      </div>
+    </div>
+  </Chapter>
+
+  <CaseFooter current={p} limits={limits} next="Compare against a published multi-cell propagation test, then add the vent gas and see where the hot gas goes." />
+</Base>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .split--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 960px) { .split, .split--even { grid-template-columns: minmax(0, 1fr); } }
+
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--ink); border: 1px solid var(--ink); }
+  .case-card { background: var(--paper); padding: clamp(1rem, 2.5vw, 1.75rem); display: grid; gap: 0.6rem; align-content: start; }
+  .case-card__t { font-family: var(--font-display); font-weight: 700; font-stretch: 74%; font-size: var(--step-2); line-height: 1; }
+
+  .meshnums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .meshnums > div { padding: 1.25rem 1rem 0 0; }
+  .meshnums > div + div { border-left: 1px solid var(--rule); padding-left: 1rem; }
+  .mn__v { font-family: var(--font-display); font-weight: 700; font-stretch: 66%; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 0.95; }
+  .mn__v span { font-size: 0.45em; color: var(--mute); }
+  .mn__l { margin-top: 0.4rem; font-size: 0.9rem; color: var(--ink-2); }
+  @media (max-width: 860px) {
+    .meshnums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meshnums > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  }
+  .sim-note { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+
+  .vid video { width: 100%; height: auto; display: block; border: 1px solid var(--ink); background: #0c0c0c; }
+  .vid__cap { margin-top: 0.7rem; font-size: 0.92rem; color: var(--ink-2); max-width: 60ch; }
+  .stack { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+  .followup { margin-top: clamp(2rem, 4vw, 3.5rem); }
+</style>

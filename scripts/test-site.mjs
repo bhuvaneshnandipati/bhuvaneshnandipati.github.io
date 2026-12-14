@@ -13,14 +13,14 @@ import { AxeBuilder } from '@axe-core/playwright';
 const ROOT = resolve('dist');
 const LOGS = resolve('logs');
 const SHOTS = join(LOGS, 'screens');
-const PAGES = ['/', '/work/branching-cold-plate/', '/work/branching-cold-plate/explorer/', '/work/f1-tyre-road/', '/work/orion-capsule/', '/research/', '/does-not-exist/'];
+const PAGES = ['/', '/work/branching-cold-plate/', '/work/branching-cold-plate/explorer/', '/work/f1-tyre-road/', '/work/orion-capsule/', '/work/battery-4680-runaway/', '/research/', '/does-not-exist/'];
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'tablet', width: 820, height: 1180 },
   { name: 'laptop', width: 1366, height: 820 },
   { name: 'desktop', width: 1920, height: 1080 },
 ];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.xml': 'application/xml', '.txt': 'text/plain', '.json': 'application/json', '.mp4': 'video/mp4' };
 
 const lines = [];
 const log = (...a) => { const s = `[${new Date().toISOString()}] ${a.join(' ')}`; lines.push(s); console.log(s); };
